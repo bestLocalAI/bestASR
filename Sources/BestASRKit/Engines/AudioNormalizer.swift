@@ -139,14 +139,18 @@ public enum AudioNormalizer {
             commonFormat: .pcmFormatFloat32, interleaved: false
         )
 
-        guard let inputBuffer = AVAudioPCMBuffer(pcmFormat: sourceFormat, frameCapacity: chunkFrames)
+        guard let allocated = AVAudioPCMBuffer(pcmFormat: sourceFormat, frameCapacity: chunkFrames)
         else {
             throw NormalizationError(message: "could not allocate the input buffer")
         }
+        // Unsafe only to the compiler, like ReadState below: the SDK of Xcode 26
+        // declares the input block @Sendable, but `convert` calls it on this
+        // thread and returns before the next line runs.
+        nonisolated(unsafe) let inputBuffer = allocated
 
         /// The input block cannot throw; read failures are captured here and
         /// surfaced after the pull loop — fail-loud, never a silent EOF.
-        final class ReadState {
+        final class ReadState: @unchecked Sendable {
             var error: (any Error)?
             var exhausted = false
         }
