@@ -50,7 +50,9 @@ public enum TranscribeDiagnostics {
     /// inside a test bundle, `close(2)` hands fd 2 to whatever the harness opens
     /// next, and restoring it then closes that resource out from under the
     /// harness. Correct technique, wrong host.
-    public static let destination: UnsafeMutablePointer<FILE> = stderr
+    ///
+    /// Unsafe only to the compiler: C streams lock themselves.
+    public nonisolated(unsafe) static let destination: UnsafeMutablePointer<FILE> = stderr
 
     /// Writes those lines to `stream`.
     ///

@@ -24,7 +24,8 @@ public struct SRTCue: Sendable, Equatable {
 /// design (D5) — the transcript-output writers stay output-only.
 public enum SRTParser {
     /// `HH:MM:SS,mmm --> HH:MM:SS,mmm` (comma canonical; dot tolerated).
-    private static let timecodeLine = #/(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/#
+    /// Unsafe only to the compiler: `Regex` is not marked Sendable, and a literal is never changed.
+    private nonisolated(unsafe) static let timecodeLine = #/(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/#
 
     public static func parse(fileAt path: String) throws -> [SRTCue] {
         guard FileManager.default.fileExists(atPath: path) else {

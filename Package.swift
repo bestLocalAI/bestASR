@@ -32,8 +32,7 @@ let package = Package(
             // clean install. The JSON stays as the human-edited source of truth
             // (regenerate with scripts/embed-weights-manifest.sh), so it is
             // excluded rather than removed.
-            exclude: ["Supply/weights-manifest.json"],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            exclude: ["Supply/weights-manifest.json"]
         ),
         // The `transcribe` command, in a library so tests can RUN it (#136).
         // Not a package product: `public` here reaches the rest of this package
@@ -44,8 +43,7 @@ let package = Package(
             dependencies: [
                 "BestASRKit",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
-            ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            ]
         ),
         .executableTarget(
             name: "bestasr",
@@ -53,8 +51,7 @@ let package = Package(
                 "BestASRCLICore",
                 "BestASRKit",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
-            ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            ]
         ),
         .target(
             name: "BestASRMCPCore",
@@ -71,13 +68,11 @@ let package = Package(
         // so the session state machine is testable without SwiftUI.
         .target(
             name: "BestASRGUICore",
-            dependencies: ["BestASRKit"],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            dependencies: ["BestASRKit"]
         ),
         .executableTarget(
             name: "bestasr-gui",
-            dependencies: ["BestASRGUICore"],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            dependencies: ["BestASRGUICore"]
         ),
         // Test fixture, deliberately NOT in `products`, so nothing ships it:
         // `release-app.sh` and `release-mcp.sh` build per-product and
@@ -94,8 +89,7 @@ let package = Package(
                 "BestASRCLICore",
                 "BestASRKit",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
-            ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            ]
         ),
         .testTarget(
             name: "BestASRKitTests",
@@ -115,8 +109,7 @@ let package = Package(
                 // any of its symbols, but the dependency is not symbol-free.
                 "bestasr-diagnostics-probe",
                 .product(name: "WhisperKit", package: "WhisperKit"),
-            ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            ]
         ),
     ]
 )
