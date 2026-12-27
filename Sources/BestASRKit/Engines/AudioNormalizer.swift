@@ -143,9 +143,9 @@ public enum AudioNormalizer {
         else {
             throw NormalizationError(message: "could not allocate the input buffer")
         }
-        // Unsafe only to the compiler, like ReadState below: the SDK of Xcode 26
-        // declares the input block @Sendable, but `convert` calls it on this
-        // thread and returns before the next line runs.
+        // Unsafe only to the compiler, like ReadState below: `convert` does not
+        // keep the input block after it returns (NS_NOESCAPE). The SDK of Xcode
+        // 26 treats the block as @Sendable; that of Xcode 27 marks it as not.
         nonisolated(unsafe) let inputBuffer = allocated
 
         /// The input block cannot throw; read failures are captured here and

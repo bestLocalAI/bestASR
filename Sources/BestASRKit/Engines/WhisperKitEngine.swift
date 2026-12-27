@@ -13,9 +13,10 @@ protocol TranscribingPipeline: Sendable {
 
 /// Production adapter: owns the loaded WhisperKit.
 ///
-/// Unchecked: WhisperKit is a class without a statement about threads. The
-/// engine runs one transcription at a time on it; whoever wants to run several
-/// at once has to serialize them per pipeline first.
+/// Unchecked: WhisperKit is a class without a statement about threads, and
+/// nothing here keeps two callers of one engine apart. The callers do: the MCP
+/// server transcribes one file at a time (`SingleFlight`), and the command line
+/// has one. A new caller has to do the same.
 struct WhisperKitPipeline: TranscribingPipeline, @unchecked Sendable {
     let kit: WhisperKit
 

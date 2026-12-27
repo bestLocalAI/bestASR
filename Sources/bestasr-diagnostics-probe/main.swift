@@ -86,9 +86,11 @@ private func usage() -> Never {
 }
 
 /// In a function of its own: a variable of the top level belongs to the main actor, and `run` does not.
-private func runTranscribe(_ arguments: [String]) async throws {
-    var command = try Transcribe.parse(arguments)
-    try await command.run()
+private func runTranscribe(_ arguments: [String], core: CommandCore) async throws {
+    let command = try Transcribe.parse(arguments)
+    try await CommandCore.$injected.withValue(core) {
+        try await command.run()
+    }
 }
 
 let argv = Array(CommandLine.arguments.dropFirst())
@@ -103,9 +105,7 @@ case "transcribe":
     do {
         // Parse and run exactly as the executable does. `parse` throwing is a
         // real signal: it is what a removed `--explain` flag looks like.
-        try await CommandCore.$injected.withValue(core) {
-            try await runTranscribe(commandArgs)
-        }
+        try await runTranscribe(commandArgs, core: core)
     } catch let code as ExitCode {
         if code.rawValue != 0 { exit(code.rawValue) }
     } catch {
