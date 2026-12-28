@@ -262,7 +262,7 @@ struct EvidenceFileTests {
 
     // MARK: - The declaration
 
-    indirect enum Node {
+    indirect enum Node: Sendable {
         /// Exact key set: missing and undeclared keys both fail.
         case object([String: Node])
         /// A non-empty string, counting only characters that render.
@@ -280,12 +280,12 @@ struct EvidenceFileTests {
     /// A relation over the whole file. `laws` must hold of any correct
     /// recording; `observations` hold of the recorded run and are not laws, so
     /// changing one means changing this declaration deliberately.
-    struct Relation {
+    struct Relation: Sendable {
         let label: String
-        let holds: ([String: Any]) -> Bool
+        let holds: @Sendable ([String: Any]) -> Bool
     }
 
-    struct Shape {
+    struct Shape: Sendable {
         let root: Node
         let measurements: [String]
         let laws: [Relation]
@@ -1332,7 +1332,7 @@ struct EvidenceFileTests {
         return false
     }
 
-    private static let backtickSpan = #/`([^`]+)`/#
+    private nonisolated(unsafe) static let backtickSpan = #/`([^`]+)`/#
 
     private static func backtickedTokens(in text: String) -> Set<String> {
         var found = Set<String>()

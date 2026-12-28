@@ -5,6 +5,13 @@ All notable changes to bestASR are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The whole package is compiled in Swift 6 language mode, not only the MCP
+  server. Nothing changes for users.
+
+## [0.19.0] - 2026-12-26
+
 ### Added
 
 - MCP 2026-07-28, next to the older versions.

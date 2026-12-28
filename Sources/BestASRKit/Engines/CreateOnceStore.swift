@@ -7,11 +7,10 @@ import Foundation
 /// duplicate creation. A failed task is evicted so the next lookup retries
 /// rather than replaying the cached error forever.
 ///
-/// `Value` is deliberately not required to be `Sendable`: WhisperKit's
-/// pipeline class predates strict concurrency. Access is serialized by the
-/// actor; callers receive a reference they must use as the library intends
-/// (the engine performs one transcription at a time per call).
-actor CreateOnceStore<Value> {
+/// The store hands the same value to every caller, so it has to be `Sendable`.
+/// A library class that is not says so in its adapter, with the reason
+/// (`WhisperKitPipeline`).
+actor CreateOnceStore<Value: Sendable> {
     private var inFlight: [String: Task<Value, Error>] = [:]
 
     /// Evict every entry except `key` — the benchmark sweeps models
