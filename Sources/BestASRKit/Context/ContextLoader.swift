@@ -104,9 +104,10 @@ public enum ContextLoader {
     /// error. A directory found by the working-directory or global layer that
     /// cannot be read is skipped with a warning and the run continues without
     /// context (spec context-calibration: Load and validate the context.json
-    /// schema): one stale file up the tree used to stop every transcription
-    /// beneath it, whatever the audio. The next layer is not consulted — first
-    /// hit wins, and a broken hit means no context, not a different one.
+    /// schema): one stale file in the working directory or the home directory
+    /// used to stop every transcription that found it, whatever the audio. The
+    /// next layer is not consulted — first hit wins, and a broken hit means no
+    /// context, not a different one.
     public static func loadForRun(
         flag: String?,
         cwd: URL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath),

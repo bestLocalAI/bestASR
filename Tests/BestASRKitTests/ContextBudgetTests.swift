@@ -269,7 +269,7 @@ struct ContextBudgetTests {
         return (cwd, home)
     }
 
-    /// The issue's case: an unrelated, stale context.json up the tree. The
+    /// The issue's case: an unrelated, stale context.json in the working directory. The
     /// transcript is written, no prompt reaches the engine, and the warning is
     /// on the surface `transcribe` prints by default (#136).
     @Test func `Transcribe continues past a discovered context that cannot be used`() async throws {
