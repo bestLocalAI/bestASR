@@ -68,7 +68,8 @@ public struct SubmissionRow: Codable, Sendable, Equatable {
         "\(modelId)|\(corpusId)|\(machineId)|\(Self.iso8601.string(from: measuredAt))"
     }
 
-    static let iso8601: ISO8601DateFormatter = {
+    /// Unsafe only to the compiler: the class says that it may be used from several threads, and nobody changes it.
+    nonisolated(unsafe) static let iso8601: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
         return formatter

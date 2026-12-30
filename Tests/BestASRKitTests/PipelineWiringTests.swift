@@ -19,9 +19,9 @@ struct PipelineWiringTests {
         func transcribe(
             audioPath: String, decodeOptions: DecodingOptions?
         ) async throws -> [TranscriptionResult] {
-            lock.lock()
-            defer { lock.unlock() }
-            if let decodeOptions { captured.append(decodeOptions) }
+            lock.withLock {
+                if let decodeOptions { captured.append(decodeOptions) }
+            }
             return []
         }
 

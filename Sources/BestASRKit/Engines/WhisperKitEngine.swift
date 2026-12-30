@@ -4,22 +4,30 @@ import WhisperKit
 /// The slice of WhisperKit the engine consumes — a seam (#9) so tests can
 /// spy on the DecodingOptions actually reaching the pipeline without loading
 /// a real CoreML model.
-protocol TranscribingPipeline {
+protocol TranscribingPipeline: Sendable {
     var tokenizer: (any WhisperTokenizer)? { get }
     func transcribe(
         audioPath: String, decodeOptions: DecodingOptions?
     ) async throws -> [TranscriptionResult]
 }
 
-extension WhisperKit: TranscribingPipeline {
-    // Explicit witness: WhisperKit's own transcribe carries a defaulted
-    // `callback` parameter, and defaulted parameters cannot satisfy a
-    // protocol requirement. The return-type annotation picks the
-    // [TranscriptionResult] overload (a TranscriptionResult? sibling exists).
+/// Production adapter: owns the loaded WhisperKit.
+///
+/// Unchecked: WhisperKit is a class without a statement about threads, and
+/// nothing here keeps two callers of one engine apart. The callers do: the MCP
+/// server transcribes one file at a time (`SingleFlight`), and the command line
+/// has one. A new caller has to do the same.
+struct WhisperKitPipeline: TranscribingPipeline, @unchecked Sendable {
+    let kit: WhisperKit
+
+    var tokenizer: (any WhisperTokenizer)? { kit.tokenizer }
+
+    // The return type picks the [TranscriptionResult] overload (a
+    // TranscriptionResult? sibling exists).
     func transcribe(
         audioPath: String, decodeOptions: DecodingOptions?
     ) async throws -> [TranscriptionResult] {
-        try await transcribe(audioPath: audioPath, decodeOptions: decodeOptions, callback: nil)
+        try await kit.transcribe(audioPath: audioPath, decodeOptions: decodeOptions, callback: nil)
     }
 }
 
@@ -37,13 +45,12 @@ public struct WhisperKitEngine: Engine {
 
     public init() {
         self.init(pipelineFactory: { model in
-            try await WhisperKit(WhisperKitConfig(model: model, download: true))
+            WhisperKitPipeline(kit: try await WhisperKit(WhisperKitConfig(model: model, download: true)))
         })
     }
 
     /// Internal seam (#9): tests inject a spy; the public surface stays free
-    /// of WhisperKit types (Sendable posture of the seam remains a module-
-    /// internal concern under the repo's Swift 5 language-mode convention).
+    /// of WhisperKit types.
     init(
         pipelineFactory: @escaping @Sendable (String) async throws -> any TranscribingPipeline
     ) {

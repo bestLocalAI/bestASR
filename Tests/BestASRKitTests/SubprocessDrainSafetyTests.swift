@@ -42,7 +42,12 @@ struct SubprocessDrainSafetyTests {
             // the read end under it is what teardown() does.
             try? await Task.sleep(for: .milliseconds(5))
             try? handle.close()
-            _ = done.wait(timeout: .now() + .seconds(5))
+            Self.wait(for: done)
         }
+    }
+
+    /// Blocks the test's thread, on purpose and for at most five seconds.
+    private static func wait(for done: DispatchSemaphore) {
+        _ = done.wait(timeout: .now() + .seconds(5))
     }
 }
